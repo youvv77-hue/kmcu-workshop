@@ -23,7 +23,7 @@ a{color:inherit}
 .mode button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:34px}
 .mode button[aria-pressed="true"]{background:#fff;color:#17162b}
 /* 한 장씩 보기 */
-.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:18px 64px;min-height:0;touch-action:pan-y}
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:18px 64px;min-height:0;touch-action:pan-x pan-y pinch-zoom}
 .stage img{display:block;max-width:100%;max-height:calc(100dvh - 150px);width:auto;height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 18px 50px -20px #000;background:#1b1a40;user-select:none;-webkit-user-drag:none}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid #ffffff40;background:#ffffffe6;color:#17162b;display:grid;place-items:center;cursor:pointer}
 .nav:disabled{opacity:.25;cursor:default}
@@ -53,6 +53,19 @@ body.all .list{display:flex}
   .nav{width:38px;height:38px;background:#ffffffcc}
   .prev{left:4px}.next{right:4px}
 }
+/* 확대 보기 */
+.zbtn{position:absolute;right:16px;bottom:10px;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffffff40;background:#ffffffe6;color:#17162b;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.zbtn svg{width:16px;height:16px}
+.list figure{position:relative;cursor:zoom-in}
+.zm{position:fixed;inset:0;z-index:20;background:#05051a;display:none;flex-direction:column}
+.zm.on{display:flex}
+.zm .zb{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bar);border-bottom:1px solid var(--line)}
+.zm .zb b{flex:1;font-size:14px;font-variant-numeric:tabular-nums}
+.zm .zb button{min-width:44px;min-height:40px;border-radius:999px;border:1px solid #ffffff30;background:#ffffff14;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 12px}
+.zm .zb .x{background:#fff;color:#17162b}
+.zm .zs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;display:grid;place-items:center}
+.zm .zs img{display:block;width:calc(var(--z,1) * min(100vw, 1600px));max-width:none;height:auto;margin:auto}
+.zm .tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#000a;color:#fff;font-size:12.5px;pointer-events:none;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -67,8 +80,14 @@ body.all .list{display:flex}
 <main class="stage" id="stage">
   <button class="nav prev" id="prev" type="button" aria-label="이전 장"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <img id="slide" alt="">
+  <button class="zbtn" id="zoom" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>크게 보기</button>
   <button class="nav next" id="next" type="button" aria-label="다음 장"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </main>
+<div class="zm" id="zm" role="dialog" aria-modal="true" aria-label="크게 보기">
+  <div class="zb"><b id="zc"></b><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zi" aria-label="확대">＋</button><button type="button" class="x" id="zx">닫기</button></div>
+  <div class="zs" id="zs"><img id="zimg" alt=""></div>
+  <p class="tip" id="ztip">두 손가락으로 벌리거나 ＋ 버튼으로 확대하세요 · 두 번 톡 누르면 확대/원래대로</p>
+</div>
 <div class="foot"><input type="range" id="rng" min="1" value="1" aria-label="쪽 이동"><span class="cnt" id="cnt"></span></div>
 <section class="list" id="list" aria-label="모든 슬라이드"></section>
 
@@ -122,14 +141,48 @@ if (!D) {
   });
   // 휴대폰: 옆으로 밀어서 넘기기
   let sx = null, sy = 0;
-  $('stage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  const zoomed = () => window.visualViewport && visualViewport.scale > 1.05;
+  $('stage').addEventListener('touchstart', e => { if (e.touches.length > 1 || zoomed()) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $('stage').addEventListener('touchend', e => {
-    if (sx === null) return;
+    if (sx === null || zoomed()) { sx = null; return; }
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
   }, { passive: true });
   // 그림 왼쪽·오른쪽을 눌러도 넘어갑니다
-  img.addEventListener('click', e => { const r = img.getBoundingClientRect(); go(cur + (e.clientX - r.left < r.width / 3 ? -1 : 1)); });
+  img.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') return; const r = img.getBoundingClientRect(); go(cur + (e.clientX - r.left < r.width / 3 ? -1 : 1)); });
+
+  // 크게 보기: 큰 그림을 화면 가득 띄우고, 손가락이나 ＋/− 버튼으로 확대합니다.
+  let zn = 1, z = 1, zt;
+  const zimg = $('zimg'), zs = $('zs');
+  const setZ = (v, cx, cy) => {
+    const old = z; z = Math.min(4, Math.max(1, v));
+    const r = zs.getBoundingClientRect();
+    cx = cx == null ? r.width / 2 : cx; cy = cy == null ? r.height / 2 : cy;
+    const fx = (zs.scrollLeft + cx) / (zs.scrollWidth || 1), fy = (zs.scrollTop + cy) / (zs.scrollHeight || 1);
+    zimg.style.setProperty('--z', z);
+    zs.style.placeItems = z > 1 ? 'start' : 'center';
+    requestAnimationFrame(() => { zs.scrollLeft = fx * zs.scrollWidth - cx; zs.scrollTop = fy * zs.scrollHeight - cy; });
+    $('zo').disabled = z <= 1; $('zi').disabled = z >= 4;
+  };
+  function openZ(n) {
+    zn = n; zimg.src = src(n, 'L'); zimg.alt = D.title + ' ' + n + '쪽 크게 보기';
+    $('zc').textContent = n + ' / ' + D.pages; $('zm').classList.add('on'); document.body.style.overflow = 'hidden';
+    setZ(matchMedia('(max-width: 700px)').matches ? 2 : 1);
+    const tip = $('ztip'); tip.style.opacity = 1; clearTimeout(zt); zt = setTimeout(() => tip.style.opacity = 0, 2600);
+    $('zx').focus();
+  }
+  function closeZ() { $('zm').classList.remove('on'); document.body.style.overflow = ''; }
+  $('zoom').onclick = () => openZ(cur);
+  $('zi').onclick = () => setZ(z + 0.5);
+  $('zo').onclick = () => setZ(z - 0.5);
+  $('zx').onclick = closeZ;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('zm').classList.contains('on')) closeZ(); });
+  let lastTap = 0;
+  zimg.addEventListener('pointerup', e => {
+    const t = Date.now(), r = zs.getBoundingClientRect();
+    if (t - lastTap < 320) { setZ(z > 1.2 ? 1 : 2.5, e.clientX - r.left, e.clientY - r.top); lastTap = 0; } else lastTap = t;
+  });
+  zimg.addEventListener('dblclick', e => e.preventDefault());
 
   // 모두 보기
   let built = false;
@@ -138,7 +191,8 @@ if (!D) {
     $('m1').setAttribute('aria-pressed', !all); $('m2').setAttribute('aria-pressed', all);
     if (all && !built) {
       built = true;
-      $('list').innerHTML = Array.from({ length: D.pages }, (_, i) => `<figure id="s${i + 1}"><img loading="lazy" decoding="async" sizes="(max-width: 1100px) 100vw, 1100px" srcset="${set(i + 1)}" src="${src(i + 1, 'S')}" alt="${D.title} ${i + 1}쪽"><figcaption>${i + 1} / ${D.pages}</figcaption></figure>`).join('');
+      $('list').innerHTML = Array.from({ length: D.pages }, (_, i) => `<figure id="s${i + 1}"><img loading="lazy" decoding="async" sizes="(max-width: 1100px) 100vw, 1100px" srcset="${set(i + 1)}" src="${src(i + 1, 'S')}" alt="${D.title} ${i + 1}쪽"><figcaption>${i + 1} / ${D.pages} · 눌러서 크게 보기</figcaption></figure>`).join('');
+      $('list').addEventListener('click', e => { const f = e.target.closest('figure'); if (f) { cur = +f.id.slice(1); openZ(cur); } });
     }
     if (all) { const t = $('s' + cur); if (t && cur > 1) t.scrollIntoView({ block: 'start' }); } else go(cur);
     try { localStorage.setItem('viewerMode', all ? 'all' : 'one'); } catch (e) {}
