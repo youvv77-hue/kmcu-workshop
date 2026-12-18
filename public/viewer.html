@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>발표자료 · AI Teaching Day</title>
+<style>
+:root{--night:#0a0a22;--bar:#15143a;--ink:#eeeefa;--mute:#a9a6cf;--line:#2c2a5c;--pt:#8f86ff;--grad:linear-gradient(90deg,#8f86ff,#c597c9 55%,#eba27c)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--night);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;display:flex;flex-direction:column;min-height:100dvh}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-left));background:rgba(21,20,58,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.back{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;color:var(--ink)}
+.back:hover{background:#ffffff14}
+.ti{flex:1;min-width:0}
+.ti b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--grad);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.dl svg{width:16px;height:16px}
+.dl .sm{display:none}
+.mode{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:#ffffff12}
+.mode button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:34px}
+.mode button[aria-pressed="true"]{background:#fff;color:#17162b}
+/* 한 장씩 보기 */
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:18px 64px;min-height:0;touch-action:pan-y}
+.stage img{display:block;max-width:100%;max-height:calc(100dvh - 150px);width:auto;height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 18px 50px -20px #000;background:#1b1a40;user-select:none;-webkit-user-drag:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid #ffffff40;background:#ffffffe6;color:#17162b;display:grid;place-items:center;cursor:pointer}
+.nav:disabled{opacity:.25;cursor:default}
+.nav svg{width:22px;height:22px}
+.prev{left:10px}.next{right:10px}
+.foot{display:flex;align-items:center;gap:14px;justify-content:center;padding:4px 16px 16px}
+.foot input{width:min(420px,60vw);accent-color:var(--pt)}
+.cnt{font-variant-numeric:tabular-nums;font-weight:700;min-width:64px;text-align:center}
+/* 모두 보기 */
+.list{display:none;flex-direction:column;align-items:center;gap:14px;padding:16px 12px 40px}
+.list figure{margin:0;width:min(1100px,100%);scroll-margin-top:120px}
+.list img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:#1b1a40}
+.list figcaption{margin-top:4px;text-align:right;color:var(--mute);font-size:12px}
+body.all .stage,body.all .foot{display:none}
+body.all .list{display:flex}
+.err{margin:auto;text-align:center;padding:40px 20px}
+.err a{display:inline-block;margin-top:14px;padding:10px 18px;border-radius:999px;background:var(--grad);color:#fff;text-decoration:none;font-weight:700}
+@media(max-width:700px){
+  .top{flex-wrap:wrap;gap:8px 10px}
+  .ti{order:3;flex-basis:100%}
+  .back{padding:0 8px}
+  .mode{margin-left:auto}
+  .dl{padding:0 12px}
+  .dl .lg{display:none}.dl .sm{display:inline}
+  .mode button{padding:6px 10px}
+  .stage{padding:12px 8px}
+  .nav{width:38px;height:38px;background:#ffffffcc}
+  .prev{left:4px}.next{right:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="./#materials" aria-label="자료 목록으로 돌아가기"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>자료 목록</a>
+  <div class="ti"><b id="title">발표자료</b><small id="sub"></small></div>
+  <div class="mode" role="group" aria-label="보기 방식"><button type="button" id="m1" aria-pressed="true">한 장씩</button><button type="button" id="m2" aria-pressed="false">모두 보기</button></div>
+  <a class="dl" id="dl" href="#" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">PDF 다운로드</span><span class="sm">PDF</span></a>
+</header>
+
+<main class="stage" id="stage">
+  <button class="nav prev" id="prev" type="button" aria-label="이전 장"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <img id="slide" alt="">
+  <button class="nav next" id="next" type="button" aria-label="다음 장"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</main>
+<div class="foot"><input type="range" id="rng" min="1" value="1" aria-label="쪽 이동"><span class="cnt" id="cnt"></span></div>
+<section class="list" id="list" aria-label="모든 슬라이드"></section>
+
+<script>
+/* 발표자료 목록: 폴더 이름(id) → 정보.
+   새 자료는 public/materials/<id>/ 에 PDF와 L-01.jpg(1600px)·S-01.jpg(900px) … 를 넣고 여기 한 줄을 더합니다. */
+const DOCS = {
+  't3-s1': { part:'2부 · 1세션 · 트랙 3', title:'나만의 크롬 확장 프로그램 만들기', by:'권유진 교수 (자율전공과)', pages:22, pdf:'권유진_나만의_크롬_확장_프로그램_만들기.pdf' }
+};
+
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search), id = q.get('d'), D = DOCS[id];
+if (!D) {
+  document.body.innerHTML = '<div class="err"><p>자료를 찾을 수 없습니다.</p><a href="./#materials">자료 목록으로</a></div>';
+} else {
+  const base = 'materials/' + id + '/';
+  const pad = n => String(n).padStart(2, '0');
+  const src = (n, s) => base + s + '-' + pad(n) + '.jpg';
+  const set = (n) => `${src(n, 'S')} 900w, ${src(n, 'L')} 1600w`;
+  document.title = D.title + ' · 발표자료';
+  $('title').textContent = D.title;
+  $('sub').textContent = D.part + ' · ' + D.by;
+  $('dl').href = base + encodeURIComponent(D.pdf);
+  $('dl').setAttribute('download', D.pdf);
+  $('rng').max = D.pages;
+
+  let cur = Math.min(D.pages, Math.max(1, parseInt((location.hash.match(/p=(\d+)/) || [])[1] || '1', 10)));
+  const img = $('slide');
+  img.sizes = '(max-width: 700px) 100vw, 1200px';
+  const cache = {};
+  const preload = n => { if (n < 1 || n > D.pages || cache[n]) return; const i = new Image(); i.sizes = img.sizes; i.srcset = set(n); cache[n] = i; };
+  function go(n) {
+    cur = Math.min(D.pages, Math.max(1, n));
+    img.srcset = set(cur); img.src = src(cur, 'L');
+    img.alt = D.title + ' ' + cur + '쪽';
+    $('cnt').textContent = cur + ' / ' + D.pages;
+    $('rng').value = cur;
+    $('prev').disabled = cur === 1; $('next').disabled = cur === D.pages;
+    history.replaceState(null, '', location.pathname + location.search + '#p=' + cur);
+    preload(cur + 1); preload(cur - 1); preload(cur + 2);
+  }
+  $('prev').onclick = () => go(cur - 1);
+  $('next').onclick = () => go(cur + 1);
+  $('rng').oninput = e => go(+e.target.value);
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('all') || e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(1);
+    if (e.key === 'End') go(D.pages);
+  });
+  // 휴대폰: 옆으로 밀어서 넘기기
+  let sx = null, sy = 0;
+  $('stage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $('stage').addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  // 그림 왼쪽·오른쪽을 눌러도 넘어갑니다
+  img.addEventListener('click', e => { const r = img.getBoundingClientRect(); go(cur + (e.clientX - r.left < r.width / 3 ? -1 : 1)); });
+
+  // 모두 보기
+  let built = false;
+  function mode(all) {
+    document.body.classList.toggle('all', all);
+    $('m1').setAttribute('aria-pressed', !all); $('m2').setAttribute('aria-pressed', all);
+    if (all && !built) {
+      built = true;
+      $('list').innerHTML = Array.from({ length: D.pages }, (_, i) => `<figure id="s${i + 1}"><img loading="lazy" decoding="async" sizes="(max-width: 1100px) 100vw, 1100px" srcset="${set(i + 1)}" src="${src(i + 1, 'S')}" alt="${D.title} ${i + 1}쪽"><figcaption>${i + 1} / ${D.pages}</figcaption></figure>`).join('');
+    }
+    if (all) { const t = $('s' + cur); if (t && cur > 1) t.scrollIntoView({ block: 'start' }); } else go(cur);
+    try { localStorage.setItem('viewerMode', all ? 'all' : 'one'); } catch (e) {}
+  }
+  $('m1').onclick = () => mode(false);
+  $('m2').onclick = () => mode(true);
+  let saved = null; try { saved = localStorage.getItem('viewerMode'); } catch (e) {}
+  go(cur);
+  mode(saved ? saved === 'all' : matchMedia('(max-width: 700px)').matches);
+}
+</script>
+</body>
+</html>
