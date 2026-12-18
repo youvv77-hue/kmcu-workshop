@@ -71,7 +71,7 @@ body.all .list{display:flex}
 </head>
 <body>
 <header class="top">
-  <a class="back" href="./#materials" aria-label="자료 목록으로 돌아가기"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>자료 목록</a>
+  <a class="back" href="slides.html" aria-label="자료 목록으로 돌아가기"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>자료 목록</a>
   <div class="ti"><b id="title">발표자료</b><small id="sub"></small></div>
   <div class="mode" role="group" aria-label="보기 방식"><button type="button" id="m1" aria-pressed="true">한 장씩</button><button type="button" id="m2" aria-pressed="false">모두 보기</button></div>
   <a class="dl" id="dl" href="#" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">PDF 다운로드</span><span class="sm">PDF</span></a>
@@ -91,17 +91,14 @@ body.all .list{display:flex}
 <div class="foot"><input type="range" id="rng" min="1" value="1" aria-label="쪽 이동"><span class="cnt" id="cnt"></span></div>
 <section class="list" id="list" aria-label="모든 슬라이드"></section>
 
+<script src="materials.js"></script>
 <script>
-/* 발표자료 목록: 폴더 이름(id) → 정보.
-   새 자료는 public/materials/<id>/ 에 PDF와 L-01.jpg(1600px)·S-01.jpg(900px) … 를 넣고 여기 한 줄을 더합니다. */
-const DOCS = {
-  't3-s1': { part:'2부 · 1세션 · 트랙 3', title:'나만의 크롬 확장 프로그램 만들기', by:'권유진 교수 (자율전공과)', pages:22, pdf:'권유진_나만의_크롬_확장_프로그램_만들기.pdf' }
-};
+const DOCS = {}; (window.MATERIALS || []).forEach(m => { if (m.id) DOCS[m.id] = m; });
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search), id = q.get('d'), D = DOCS[id];
 if (!D) {
-  document.body.innerHTML = '<div class="err"><p>자료를 찾을 수 없습니다.</p><a href="./#materials">자료 목록으로</a></div>';
+  document.body.innerHTML = '<div class="err"><p>자료를 찾을 수 없습니다.</p><a href="slides.html">자료 목록으로</a></div>';
 } else {
   const base = 'materials/' + id + '/';
   const pad = n => String(n).padStart(2, '0');

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>발표자료 · 동계 교수법 워크숍 & AI Teaching Day</title>
+<style>
+:root{--night:#0a0a22;--bg:#f4f2fb;--card:#fff;--ink:#17162b;--mute:#5e5c74;--line:#e2def3;--soft:#f1eefc;--pt:#6a5fe6;--grad:linear-gradient(90deg,#8f86ff,#c597c9 55%,#eba27c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+a{color:inherit}
+.hd{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 80% at 80% 20%,#26206a,transparent 70%),var(--night);color:#eeeefa;padding:18px max(16px,5vw) 34px}
+.hd .w{max-width:880px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:26px}
+.home{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid #ffffff33;text-decoration:none;font-weight:700;font-size:14px}
+.home:hover{background:#ffffff14}
+.org{font-size:13px;color:#c9c6ec}
+.y{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid #ffffff40;font-size:13px;font-weight:700}
+h1{margin:10px 0 0;font-size:clamp(24px,6vw,36px);line-height:1.25;font-weight:800}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:18px 0 0;font-size:15px}
+.meta dt{padding:1px 12px;border-radius:999px;border:1px solid #ffffff40;font-size:12.5px;font-weight:700;align-self:center;text-align:center}
+.meta dd{margin:0;color:#e3e1f8}
+main{max-width:880px;margin:0 auto;padding:26px 16px 50px}
+h2{font-size:22px;margin:0 0 14px}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.fr{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .2s}
+a.fr:hover{border-color:var(--pt);box-shadow:0 10px 26px -16px #6a5fe6;transform:translateY(-1px)}
+a.fr:focus-visible{outline:3px solid #c9c2fb;outline-offset:2px}
+.fn{flex:none;width:30px;font-weight:800;font-size:18px;color:var(--pt);font-variant-numeric:tabular-nums}
+.fb{flex:1;min-width:0}
+.fb b{display:block;font-size:16.5px;line-height:1.4}
+.fb small{display:block;margin-top:3px;font-size:13.5px;color:var(--mute)}
+.fa{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff}
+.fa svg{width:18px;height:18px}
+.fw{flex:none;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mute);font-size:12px;font-weight:700}
+.off{background:transparent}.off .fn,.off .fb b{opacity:.55}
+.note{margin:18px 0 0;font-size:13.5px;color:var(--mute);text-align:center}
+footer{padding:20px 16px 34px;text-align:center;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.fr{padding:12px 14px;gap:10px}.fn{width:24px;font-size:15px}.fb b{font-size:15px}.fb small{font-size:12.5px}.fa{width:32px;height:32px}.org{display:none}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="w">
+  <div class="top">
+    <a class="home" href="./"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>워크숍 안내</a>
+    <span class="org">계명문화대학교 교수학습지원센터</span>
+  </div>
+  <span class="y">2026학년도</span>
+  <h1>동계 교수법 워크숍 &amp;<br><em>AI Teaching Day</em></h1>
+  <dl class="meta"><dt>일 시</dt><dd>2027. 1. 6.(수) 09:50 ~ 19:00</dd><dt>장 소</dt><dd>쉐턱관 벽오실 · 1501호 · 1503호 · 1504호</dd></dl>
+</div></header>
+
+<main>
+  <h2>발표자료</h2>
+  <ul class="list" id="list"></ul>
+  <p class="note">자료는 강의를 마친 뒤 순서대로 올라옵니다. 화살표가 보이는 자료를 누르면 바로 볼 수 있어요.</p>
+</main>
+<footer>계명문화대학교 교수학습지원센터</footer>
+
+<script src="materials.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const arrow = '<span class="fa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+document.getElementById('list').innerHTML = (window.MATERIALS || []).map((m, i) => {
+  const meta = [m.part, m.by.replace(/\s*\(.*\)$/, ''), m.t].concat(m.pages ? [m.pages + '페이지'] : []).map(esc).join(' · ');
+  const inner = `<span class="fn">${String(i + 1).padStart(2, '0')}</span><span class="fb"><b>${esc(m.title)}</b><small>${meta}</small></span>`;
+  return `<li>${m.id ? `<a class="fr" href="viewer.html?d=${encodeURIComponent(m.id)}">${inner}${arrow}</a>` : `<div class="fr off">${inner}<span class="fw">준비 중</span></div>`}</li>`;
+}).join('');
+</script>
+</body>
+</html>
