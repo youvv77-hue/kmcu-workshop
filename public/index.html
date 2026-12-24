@@ -359,7 +359,7 @@ AI 에이전트 시대의 대학 교육과 지식 관리 방법을 짚어 보고
       <div class="box"><h3>기간</h3><p class="pd2 per">12. 21.(월) 09:30 ~ <b>12. 29.(화) 15:00 마감</b></p></div>
       <div class="box"><h3>대상</h3><p class="pd2">전임교원, 비전임교원, 강사 등</p></div>
     </div>
-    <div class="box"><span class="state" id="apState"></span><h3>참가 신청하기</h3><p id="apMsg"></p><div id="apBtn"></div><a class="ckl" id="apCheck" target="_blank" rel="noopener">내 신청 확인하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><p class="cnote2">신청 취소·변경은 교수학습지원센터 권유진 교수(내선 7617)에게 문의해 주세요.</p></div>
+    <div class="box"><span class="state" id="apState"></span><h3>참가 신청하기</h3><p id="apMsg"></p><div class="apb"><div id="apBtn"></div><a class="ckl" id="apCheck" target="_blank" rel="noopener">신청 확인</a></div><p class="cnote2">신청 취소·변경은 교수학습지원센터 권유진 교수(내선 7617)에게 문의해 주세요.</p></div>
   </div>
 </div></section>
 
@@ -528,7 +528,8 @@ tick();
 .rv.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 .stk{display:grid;gap:16px}
-.ckl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14.5px;font-weight:700;color:var(--pt);text-decoration:none}.ckl:hover{text-decoration:underline}.ckl svg{width:16px;height:16px}
+.apb{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ckl{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--pt);font-weight:700;text-decoration:none;transition:border-color .2s,background .2s}.ckl:hover{border-color:var(--pt);background:var(--soft)}.ckl:focus-visible{outline:3px solid #c9c2fb;outline-offset:2px}
 .box p.cnote2{margin:14px 0 0;font-size:14px;color:var(--mute)}
 #svBtn .btn,#svBtn .off{display:flex;width:100%;min-height:52px}
 .dbox{display:flex;flex-direction:column;justify-content:center}
