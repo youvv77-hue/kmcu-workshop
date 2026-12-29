@@ -481,8 +481,10 @@ document.getElementById('files').innerHTML=`<div class="flist">${files.map(fcard
 const fmt=d0=>{const d=new Date(d0.getTime()+9*3600e3);return `${d.getUTCMonth()+1}. ${d.getUTCDate()}.(${'일월화수목금토'[d.getUTCDay()]}) ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
 function gate(now){
   const slides=SITE+'slides.html',tgt=onSite?'':' target="_blank" rel="noopener"';
-  if(now>=EVENT_DAY||/[?&]day\b/.test(location.search)){
-    document.getElementById('heroActs').innerHTML=`<a class="btn" href="${slides}"${tgt}>발표자료 보기</a><a class="btn ghost" href="#survey">만족도 조사</a>`;
+  const isDay=now>=EVENT_DAY||/[?&]day\b/.test(location.search);
+  // 신청 마감 뒤부터는 '신청하기' 대신 '발표자료'를 앞에 둡니다. 행사 당일에는 두 번째 버튼이 '만족도 조사'로 바뀝니다.
+  if(isDay||now>APPLY_CLOSE){
+    document.getElementById('heroActs').innerHTML=`<a class="btn" href="${slides}"${tgt}>발표자료 보기</a>`+(isDay?`<a class="btn ghost" href="#survey">만족도 조사</a>`:`<a class="btn ghost" href="#schedule">일정 보기</a>`);
     const n=document.getElementById('navCta');n.textContent='발표자료';n.href=slides;if(!onSite){n.target='_blank';n.rel='noopener'}
   }
   const a=safe(APPLY_URL),s=safe(SURVEY_URL);
